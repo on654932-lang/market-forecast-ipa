@@ -4,7 +4,8 @@ workflows:
     max_build_duration: 25
     environment:
       node: 20
-      xcode: latest
+      xcode: 16.2
+      cocoapods: default
     scripts:
       - name: Install Capacitor
         script: npm install
@@ -12,44 +13,16 @@ workflows:
         script: |
           npx cap add ios
           npx cap sync ios
+          cd ios/App && pod install
       - name: Build Unsigned iOS App
         script: |
-          xcodebuild -project ios/App/App.xcodeproj \
+          xcodebuild -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
-      - name: Package into .IPA file
-        script: |
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -r MarketForecast.ipa Payload
-    artifacts:
-      - MarketForecast.ipa
-workflows:
-  build-unsigned-ipa:
-    name: Export MarketForecast IPA
-    max_build_duration: 25
-    environment:
-      node: 20
-      xcode: latest
-    scripts:
-      - name: Install Capacitor
-        script: npm install
-      - name: Generate iOS Project
-        script: |
-          npx cap add ios
-          npx cap sync ios
-      - name: Build Unsigned iOS App
-        script: |
-          xcodebuild -project ios/App/App.xcodeproj \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
